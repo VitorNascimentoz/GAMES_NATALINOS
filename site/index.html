@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Jogos de Natal</title>
+<meta name="claude:search" content="Menu de jogos natalinos com dois jogos. Na Caixa de Natal, a pessoa escreve os itens e sorteia papéis de dentro de uma caixa de presente em 3D. Na Memória de Natal, vira cartas para achar os pares, sozinha ou em dupla, com contagem regressiva para memorizar e ranking. Visual de letreiro de parque antigo, com toldo, nuvens verdes e luzes de palco. Também conhecido como sorteador, jogo da memória ou coletânea de jogos de Natal.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Zilla+Slab:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--night:#0b2b22;--cream:#f7ebd0;--gold:#eeb04a;--red:#b3283a;--wine:#7d1828;--deep:#082019;--mint:#bfdccb;
+--title:"Rye","Rockwell","Georgia",serif;--body:"Zilla Slab","Rockwell","Georgia",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 45%,#1a5443,#0f392d 50%,var(--night)) var(--night);color:var(--cream);font:600 18px/1.35 var(--body);overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+#decor,#grain,#snow,#garland,#fx{position:fixed;inset:0;pointer-events:none}
+#decor,#snow{width:100%;height:100%}
+#grain{background:var(--grain)}
+#garland{bottom:auto;width:100%;display:block;z-index:1}
+#menu{scrollbar-width:none;position:fixed;inset:0 0 calc(var(--f)*.5);z-index:2;overflow-y:auto;display:grid;padding:calc(var(--g) + 12px) 20px calc(var(--f)*.5 + 12px)}
+.wrap{margin:auto;width:min(100%,920px);display:grid;justify-items:center;gap:clamp(10px,1.8vh,18px)}
+h1{font:400 clamp(34px,min(9.6vw,11vh),76px)/1.05 var(--title);text-align:center;text-shadow:0 3px 0 #06190f,0 0 26px #06190f}
+.rib{position:relative;margin:0 34px clamp(6px,1.6vh,16px);padding:5px 26px 6px;background:#a32438;border-block:3px solid var(--gold);font-weight:700;font-size:19px;line-height:1.2}
+.rib::before,.rib::after{content:"";position:absolute;z-index:-1;top:5px;width:34px;height:100%;background:#6a1424;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 50%)}
+.rib::before{right:calc(100% - 10px)}
+.rib::after{left:calc(100% - 10px);transform:scaleX(-1)}
+.games{display:grid;gap:18px;width:100%}
+
+/* cartaz */
+.game{position:relative;display:block;width:100%;padding:7px;border:4px solid var(--gold);border-radius:22px;background:var(--wine);color:var(--cream);text-align:center;box-shadow:0 10px 24px #03140ea6;transition:transform .25s cubic-bezier(.3,1.5,.6,1)}
+.game:hover{transform:translateY(-6px)}
+.game:active{transform:scale(.98)}
+.game:focus-visible{outline:4px solid var(--cream);outline-offset:4px}
+.body{display:block;border:2px solid var(--gold);border-radius:12px;overflow:hidden;background:#8a1c2e}
+.art{position:relative;display:block;height:clamp(96px,calc(50vh - 232px),240px);overflow:hidden;border-bottom:2px solid var(--gold);background:radial-gradient(ellipse at 50% 60%,#2b7a5f,#123f31 65%,#0d3328)}
+.art>svg{display:block;width:100%;height:100%;overflow:visible}
+.art.red{background:repeating-conic-gradient(from 0deg at 50% 108%,#b3283a 0 7.500deg,#9a2033 0 15deg)}
+.txt{display:grid;gap:4px;padding:11px 14px 14px;background:var(--grain)}
+.txt b{font:400 clamp(23px,2.900vw,30px)/1.1 var(--title)}
+.txt span{font-size:18px}
+
+/* leque de cartas */
+.card{--s:clamp(72px,calc(34vh - 150px),25vw);position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)*-.5);transform:translateX(calc(var(--s)*var(--x))) rotate(var(--r));transition:transform .3s}
+.game:hover .card{transform:translateX(calc(var(--s)*var(--x)*1.1)) rotate(calc(var(--r)*1.3)) translateY(-4%)}
+.card svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* jogo aberto */
+#stage{position:fixed;inset:0;z-index:5;background:var(--night)}
+#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .45s}
+#stage.ok iframe{opacity:1}
+#wait{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;font:400 26px/1.1 var(--title)}
+#wait svg{width:96px;animation:spin 5s linear infinite}
+#stage.ok #wait{visibility:hidden}
+@keyframes spin{to{rotate:360deg}}
+
+@media(min-width:700px),(min-width:560px) and (orientation:landscape){
+  .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3.6vw,38px)}
+  .art{height:clamp(120px,34vh,280px)}
+  .card{--s:min(21vh,14.500vw,160px)}
+}
+@media(max-height:480px){.rib,.txt span{display:none}.art{height:104px}.card{--s:80px}.txt{padding:8px 14px 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gG" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#f9dc8c"/><stop offset=".55" stop-color="#eeb04a"/><stop offset="1" stop-color="#cf8428"/></linearGradient>
+<linearGradient id="gW" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfdcee"/></linearGradient>
+<linearGradient id="gR" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#dd5a5b"/><stop offset="1" stop-color="#a82539"/></linearGradient>
+<linearGradient id="gV" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#5cb58e"/><stop offset="1" stop-color="#1c664c"/></linearGradient>
+<linearGradient id="gB" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#d9914f"/><stop offset="1" stop-color="#a35c28"/></linearGradient>
+<linearGradient id="gP" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#efb0a2"/><stop offset="1" stop-color="#c9685f"/></linearGradient>
+<radialGradient id="gA" cx=".35" cy=".3" r=".8"><stop stop-color="#a5d6cd"/><stop offset=".45" stop-color="#2f8484"/><stop offset="1" stop-color="#14494f"/></radialGradient>
+<radialGradient id="gL"><stop stop-color="#fffbd0"/><stop offset=".3" stop-color="#ffe97a" stop-opacity=".75"/><stop offset="1" stop-color="#ffe97a" stop-opacity="0"/></radialGradient>
+<radialGradient id="gC"><stop stop-color="#0f3f30"/><stop offset=".62" stop-color="#1c6149"/><stop offset=".93" stop-color="#3f9a77"/><stop offset="1" stop-color="#62b792"/></radialGradient>
+<radialGradient id="gF" cx=".45" cy=".35" r=".75"><stop stop-color="#c8404f"/><stop offset="1" stop-color="#8a1b2e"/></radialGradient>
+<radialGradient id="gN" cx=".5" cy=".45" r=".75"><stop stop-color="#2b7a5f"/><stop offset="1" stop-color="#114032"/></radialGradient>
+</defs></svg>
+<svg id="decor" aria-hidden="true"></svg>
+<div id="grain"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<svg id="garland" aria-hidden="true"></svg>
+
+<main id="menu"><div class="wrap">
+  <h1>Jogos de Natal</h1>
+  <p class="rib">Escolha um jogo</p>
+  <div class="games">
+    <button class="game" type="button" id="b-caixa"><span class="body"><span class="art" id="a-caixa"></span><span class="txt"><b>Caixa de Natal</b><span>Escreva os itens e sorteie papéis</span></span></span></button>
+    <button class="game" type="button" id="b-memoria"><span class="body"><span class="art red" id="a-memoria"></span><span class="txt"><b>Memória de Natal</b><span>Memorize e ache os pares</span></span></span></button>
+  </div>
+</div></main>
+
+<div id="stage" hidden><div id="wait" role="status"><span id="flake"></span>Abrindo o jogo</div></div>
+
+<script>
+{
+/* arquivo de cada jogo, na mesma pasta deste menu */
+const GAMES={caixa:['caixa.html','Caixa de Natal'],memoria:['memoria.html','Memória de Natal']};
+const $=i=>document.getElementById(i),all=(q,f)=>document.querySelectorAll(q).forEach(f),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- desenhos (os mesmos do memoria.html) ---------- */
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const at=(x,y,r,s,g)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${g}</g>`;
+const flip=g=>g+`<g transform="matrix(-1 0 0 1 100 0)">${g}</g>`;
+const LEAF='<path d="M0 0Q3-6 7-5Q8-10 13-8Q16-12 20-8L28-10Q27-3 22-2Q21 3 16 2Q13 7 8 4Q4 5 0 0Z" fill="url(#gV)" stroke="#134a37" stroke-width="1"/><path d="M2 0L22-6" stroke="#134a37" stroke-width="1"/>';
+const BERRY=[[-4,-2],[4,-3],[0,4]].map(([x,y])=>dot(x,y,5,'#a80d1c')+dot(x-.6,y-.6,4.2,'#f0303c')+dot(x-2,y-2,1.3,'#ffc0bb')).join('');
+const holly=(x,y,s)=>at(x,y,0,s,at(2,0,-22,1,LEAF)+`<g transform="matrix(-1 0 0 1 -2 0) rotate(-22)">${LEAF}</g>`+BERRY);
+const bow=(x,y,s,c,d)=>at(x,y,0,s,`<path d="M-3 3L-13 20L-6 18L-3 23L2 5ZM3 3L13 20L6 18L3 23L-2 5Z" fill="${d}"/><path d="M0 0C-8-14-24-14-23-2C-23 10-8 10 0 0ZM0 0C8-14 24-14 23-2C23 10 8 10 0 0Z" fill="${c}" stroke="${d}" stroke-width="1.6"/><path d="M-4-1Q-12-7-17-3M4-1Q12-7 17-3" fill="none" stroke="${d}" stroke-width="2" stroke-linecap="round"/><rect x="-5" y="-5" width="10" height="10" rx="4" fill="${c}" stroke="${d}" stroke-width="1.6"/>`);
+const arm=(w,c)=>rep(6,i=>`<path transform="rotate(${i*60})" d="M0 0V-40M0-15l-9-8M0-15l9-8M0-26l-9-8M0-26l9-8" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`);
+const star=(x,y,R,k=.46)=>{const p=i=>{const a=i*Math.PI/5,r=i%2?R*k:R;return`${(x+Math.sin(a)*r).toFixed(1)} ${(y-Math.cos(a)*r).toFixed(1)}`};return`<path d="M${rep(10,i=>(i?'L':'')+p(i))}Z" fill="#eeb04a" stroke="#b8701f" stroke-width="${R*.09}" stroke-linejoin="round"/>`+rep(5,i=>`<path d="M${x} ${y}L${p(i*2)}L${p(i*2+9)}Z" fill="#fbe19a"/>`)};
+const cheek=(x,y,r,c)=>dot(50-x,y,r,c)+dot(50+x,y,r,c);
+const ART=[
+['Papai Noel',`<path d="M22 42C22 16 46 4 66 12C82 19 92 34 87 50C82 42 78 37 73 36L78 44Z" fill="url(#gR)" stroke="#7a0613" stroke-width="1.6"/><path d="M60 14Q72 22 74 36L78 44L60 40Z" fill="#b51222"/>${dot(87,52,8,'#cfdcee')}${dot(86,51,7,'#fff')}<ellipse cx="50" cy="54" rx="26" ry="20" fill="#ffd3ad"/><path d="M21 48C15 78 34 97 50 97C66 97 85 78 79 48C75 60 67 63 60 61Q50 57 40 61C33 63 25 60 21 48Z" fill="#fff"/><path d="M79 48C85 78 66 97 50 97C62 90 72 76 73 59Z" fill="#cfdcee"/>${cheek(15,60,4.5,'#f89a88')}<path d="M43 74Q50 84 57 74Z" fill="#b51222"/><path d="M50 65C44 59 33 62 29 70C38 77 47 75 50 69C53 75 62 77 71 70C67 62 56 59 50 65Z" fill="#fff" stroke="#cfdcee" stroke-width="1.4"/>${dot(50,61,5,'#f07f6d')}${dot(48.5,59.5,1.6,'#ffd0c6')}<path d="M35 55q4-5 8 0M57 55q4-5 8 0" fill="none" stroke="#2b1512" stroke-width="2.6" stroke-linecap="round"/><rect x="17" y="35" width="66" height="14" rx="7" fill="#cfdcee"/><rect x="17" y="34" width="65" height="12" rx="6" fill="#fff"/>`],
+];
+/* ---------- bilhetes: moldura dourada de cantos recortados ---------- */
+const SPARK='<path d="M0-11L2.600-2.600L11 0L2.600 2.600L0 11L-2.600 2.600L-11 0L-2.600-2.600Z" fill="#f7ebd0"/>';
+const MOON='<path d="M8 4A38 38 0 1 0 40 58A31 31 0 1 1 8 4Z" fill="#e9dc9c"/><path d="M8 4A38 38 0 1 0 40 58A36 36 0 0 1 8 4Z" fill="#c9b76c" opacity=".45"/><circle cx="-18" cy="34" r="5" fill="#cbb96f" opacity=".7"/><circle cx="-10" cy="56" r="3.500" fill="#cbb96f" opacity=".7"/><circle cx="12" cy="68" r="3" fill="#cbb96f" opacity=".7"/>';
+const TK='M13 3H87A10 10 0 0 0 97 13V87A10 10 0 0 0 87 97H13A10 10 0 0 0 3 87V13A10 10 0 0 0 13 3Z';
+const tk=(s,f)=>`<path d="${TK}" transform="translate(50 50) scale(${s}) translate(-50 -50)" fill="${f}"/>`;
+const ticket=(a,b)=>`<path d="${TK}" transform="translate(0 2.800)" fill="#03140e" opacity=".5"/><path class="rim" d="${TK}" fill="url(#gG)"/>${tk(.935,a)}${tk(.875,'#eeb04a')}${tk(.855,b)}`;
+const svg=g=>`<svg viewBox="0 0 100 100" aria-hidden="true">${g}</svg>`;
+const front=f=>svg(ticket('#5f1120','url(#gF)')+at(50,50,0,.68,`<g transform="translate(-50 -50)">${ART[f][1]}</g>`));
+const TOPO='<svg class="cap" viewBox="0 0 170 70" aria-hidden="true">'+star(45,42,19)+star(125,42,19)+star(85,34,31)+'</svg>';
+const BACK=svg(ticket('#0b2b22','url(#gN)')+rep(12,i=>`<path transform="rotate(${i*30} 50 50)" d="M50 50L44.500 19H55.500Z" fill="#3f9675" opacity=".45"/>`)+rep(4,i=>at(i%2?79:21,i>1?79:21,0,.3,SPARK))+rep(16,i=>dot((50+Math.sin(i*Math.PI/8)*31).toFixed(1),(50+Math.cos(i*Math.PI/8)*31).toFixed(1),1.3,'#f4c35a'))+star(50,51.5,24));
+const tier=(y,h,a,b,f)=>`<path d="M${-a} ${y}L${-b} ${y+h}${rep(5,()=>`a${b/5} ${b/6} 0 0 0 ${b*.4} 0`)}L${a} ${y}Z" fill="${f}"/>`;
+const pink=(x,y,s)=>at(x,y,0,s,'<rect x="-6" y="-8" width="12" height="12" fill="#6b3a22"/>'+[[-34,28,17,37],[-60,30,11,29],[-84,28,5,21]].map(([a,h,p,w])=>tier(a+4,h,p,w,'#8c3540')+tier(a,h,p,w,'url(#gP)')).join('')+star(0,-91,12)+[[-12,-44],[9,-24],[6,-62],[-20,-16],[22,-12]].map(([a,b])=>dot(a,b,2.2,'#f4c35a')).join(''));
+const paper=(x,y,r,c)=>at(x,y,r,1,`<rect x="-17" y="-11" width="34" height="22" rx="2" fill="#03140e66" transform="translate(2 3)"/><rect x="-17" y="-11" width="34" height="22" rx="2" fill="${c}"/><path d="M-11-3H11M-11 4H4" stroke="#8c1d2f" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>`);
+const puff=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gC)"/>`;
+$('a-caixa').innerHTML=`<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${rep(50,i=>dot((i*67+23)%900-250,(i*41+9)%150,i%4?1.1:1.9,i%3?'#f7ebd0':'#eeb04a'))}<path d="M338-40V14" stroke="#f7ebd0" stroke-opacity=".5"/>${at(340,16,0,.72,MOON)}<path d="M60-40V44M106-40V16" stroke="#f7ebd0" stroke-opacity=".5"/>${star(60,55,12)+star(106,24,9)}${[[-130,236,70],[-40,246,66],[60,250,60],[340,250,62],[440,244,66],[530,236,70]].map(a=>puff(...a)).join('')}${pink(78,218,1.15)+pink(330,220,.95)}${[[-80,262,60],[10,268,52],[120,276,54],[290,276,56],[390,268,54],[480,262,60]].map(a=>puff(...a)).join('')}<path d="M136 138L152 120H248L264 138Z" fill="#3d0a14"/>${paper(164,126,-18,'#f7ebd0')+paper(234,124,14,'#f3c0b1')+paper(200,114,4,'#fff6df')+paper(116,106,-24,'#f3c0b1')+paper(286,98,20,'#f7ebd0')+paper(138,62,12,'#fff6df')+paper(268,50,-14,'#f3c0b1')}<path d="M136 136H264V212Q264 220 256 220H144Q136 220 136 212Z" fill="url(#gR)"/><path d="M228 136H264V212Q264 220 256 220H228Z" fill="#5f1120" opacity=".4"/><rect x="188" y="136" width="24" height="84" fill="url(#gG)"/><path d="M130 136H270" stroke="#eeb04a" stroke-width="5" stroke-linecap="round"/>${at(202,78,-9,1,`<rect x="-76" y="0" width="152" height="24" rx="4" fill="url(#gR)"/><rect x="-76" y="18" width="152" height="6" rx="3" fill="#7d1828"/><rect x="-12" y="0" width="24" height="24" fill="url(#gG)"/>`+bow(0,-7,1.15,'#f4c35a','#b8701f'))}</svg>`;
+$('a-memoria').innerHTML=[[-.86,-11,front(0)],[.86,11,front(0)],[0,0,BACK]].map(([x,r,g])=>`<span class="card" style="--x:${x};--r:${r}deg">${g}</span>`).join('');
+$('flake').innerHTML=svg(star(50,52,42));
+
+/* ---------- cenário: guirlanda, luzinhas e flocos ---------- */
+function scenery(){
+  let q=7;const R=(a,b)=>{q=(q*16807)%2147483647;return a+(b-a)*q/2147483647},W=innerWidth,H=innerHeight,k=Math.max(.6,Math.min(1,W/1000,H/700)),low=H<480,w=W/k,G=$('garland'),st=document.documentElement.style;
+  const g=76*k,f=(low?12:50)*k;st.setProperty('--g',g+'px');st.setProperty('--f',f+'px');
+  /* toldo com franja e cortinas nos cantos */
+  const n=Math.round(w/48),t=w/n,drape='<path d="M0 30H104Q98 66 70 78Q62 112 30 118Q16 138 0 136Z" fill="#8c1d2f" stroke="#eeb04a" stroke-width="5"/><path d="M0 100Q34 92 48 40M0 64Q18 60 26 40M70 74Q78 58 80 40" fill="none" stroke="#5f1120" stroke-width="3" opacity=".7"/>';
+  const tab=(i,x)=>`<path d="M${i*t} 28V52A${t/2} 19 0 0 0 ${(i+1)*t} 52V28Z" ${x}/>`;
+  G.setAttribute('viewBox',`0 0 ${w} 150`);G.style.height=150*k+'px';
+  G.innerHTML=drape+`<g transform="matrix(-1 0 0 1 ${w} 0)">${drape}</g>`+rep(n,i=>tab(i,'fill="#03140e" opacity=".4" transform="translate(0 7)"'))+rep(n,i=>tab(i,`fill="${i%2?'#8c1d2f':'#b3283a'}" stroke="#eeb04a" stroke-width="4"`)+dot((i+.5)*t,52,3.4,'#f7d791'))+
+    `<rect width="${w}" height="38" fill="#a32438"/><rect y="29" width="${w}" height="9" fill="#7d1828"/><path d="M0 28.500H${w}M0 38H${w}" stroke="#eeb04a" stroke-width="3"/><rect width="${w}" height="13" fill="#eeb04a"/>`+rep(Math.ceil(w/18)+1,i=>`<path d="M${i*18-9} 0h9l-9 13h-9z" fill="#b3283a"/>`);
+  /* noite: estrelinhas, nuvens verdes, astros pendurados e luzes da ribalta */
+  const u=Math.max(.5,Math.min(1,W/1100)),C=(x,y,r)=>`<circle cx="${x*u}" cy="${y}" r="${r*u}" fill="url(#gC)"/>`,both=c=>c+`<g transform="matrix(-1 0 0 1 ${W} 0)">${c}</g>`;
+  let s=rep(Math.round(W*H/8500),i=>{const x=R(0,W),y=R(g,H),r=R(.8,2);return i%5?dot(x|0,y|0,r.toFixed(1),i%3?'#f7ebd0':'#eeb04a'):at(x|0,y|0,R(0,60)|0,(R(.28,.5)).toFixed(2),SPARK)});
+  s+=both(C(210,g-12*u,58)+C(118,g+4*u,78)+C(8,g+34*u,104));
+  const hang=(x,y,o)=>`<path d="M${x} 0V${y}" stroke="#f7ebd0" stroke-opacity=".55" stroke-width="1.4"/><g transform="translate(${x} ${y})">${o}</g>`,S=r=>star(0,r*.92,r),big=W>900;
+  s+=big?hang(W*.055,H*.4,MOON)+hang(W*.018,H*.62,S(13))+hang(W*.105,H*.2,S(14))+hang(W*.9,H*.2,S(16))+hang(W*.953,H*.42,S(24))+hang(W*.985,H*.29,S(11)):hang(W*.06,H*.34,S(10))+hang(W*.94,H*.24,S(13))+hang(W*.965,H*.44,S(8));
+  const b=H-f;s+=both(C(262,b+34*u,70)+C(168,b+16*u,96)+C(40,b-18*u,124)+C(-30,b-96*u,84)+C(100,b+50*u,84));
+  const a=low?12:27,m=Math.max(5,Math.round(w/64));s+=`<g transform="translate(0 ${H-a*k}) scale(${k})">${low?'':rep(m,i=>{const x=(i+.5)*w/m;return`<circle cx="${x}" cy="-10" r="27" fill="url(#gL)"/><rect x="${x-6.5}" y="-22" width="13" height="24" rx="6" fill="#fff4cf"/><rect x="${x-9}" y="-3" width="18" height="6" rx="2" fill="#eeb04a"/>`})}<rect width="${w}" height="40" fill="#8c1d2f"/><rect y="9" width="${w}" height="40" fill="#6a1424"/><path d="M0 1.500H${w}M0 9H${w}" stroke="#eeb04a" stroke-width="3"/></g>`;
+  $('decor').setAttribute('viewBox',`0 0 ${W} ${H}`);$('decor').innerHTML=s;
+}
+/* grão de impressão antiga */
+{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=150;const d=x.createImageData(150,150);for(let i=0;i<d.data.length;i+=4){const v=Math.random();d.data[i]=d.data[i+1]=d.data[i+2]=v>.5?255:0;d.data[i+3]=Math.abs(v-.5)*38}x.putImageData(d,0,0);document.documentElement.style.setProperty('--grain',`url(${c.toDataURL()})`)}
+const cv=$('snow'),cx=cv.getContext('2d'),fl=Array.from({length:34},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*1.9,v:.02+Math.random()*.035,p:Math.random()*6}));
+function sizeSnow(){const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d}
+let last=0;function snowing(t){const dt=Math.min(.05,(t-last)/1000);last=t;cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#f7ebd08c';const d=cv.height/innerHeight;for(const f of fl){f.y+=f.v*dt;if(f.y>1.02){f.y=-.02;f.x=Math.random()}cx.beginPath();cx.arc((f.x+Math.sin(t/1800+f.p)*.012)*cv.width,f.y*cv.height,f.r*d,0,7);cx.fill()}requestAnimationFrame(snowing)}
+
+/* ---------- abrir e fechar jogos ----------
+   Usa o arquivo do jogo na mesma pasta. Se ele não responder (pré-visualização isolada, arquivo faltando),
+   abre a cópia guardada nos blocos t-caixa e t-memoria desta página. */
+const linked=/^(https?|file):$/.test(location.protocol);
+let frame=null,now='',ready=false;
+function load(k,copy){
+  frame?.remove();ready=false;const f=frame=document.createElement('iframe'),t=$('t-'+k);f.name='jogos-de-natal';f.title=GAMES[k][1];f.allow='fullscreen; autoplay';
+  f.onload=()=>setTimeout(()=>{if(f!==frame||ready)return;if(t&&!copy)load(k,true);else reveal()},400);
+  if(copy&&t)f.srcdoc=t.textContent.replace(/<\\\/script/g,'</script');else f.src=GAMES[k][0];
+  $('stage').append(f);
+}
+const reveal=()=>{$('stage').classList.add('ok');frame.focus()};
+function open(k){
+  const g=GAMES[k];if(g&&k===now)return;
+  const was=now;now=g?k:'';$('stage').classList.remove('ok');$('stage').hidden=!g;$('menu').hidden=!!g;document.title=g?g[1]:'Jogos de Natal';
+  if(g)return load(k,!linked);
+  frame?.remove();frame=null;if(was)$('b-'+was).focus({preventScroll:true});
+}
+/* o endereço guarda o jogo aberto, para o botão Voltar do navegador funcionar */
+const route=()=>open(location.hash.slice(1)),go=k=>{if(linked)location.hash=k;else open(k)};
+for(const k in GAMES)$('b-'+k).onclick=()=>go(k);
+addEventListener('message',e=>{if(!frame||e.source!==frame.contentWindow)return;if(e.data==='menu')go('menu');if(e.data==='pronto'){ready=true;reveal()}});
+if(linked)addEventListener('hashchange',route);
+
+const size=()=>{scenery();sizeSnow()};
+addEventListener('resize',size);size();
+if(!calm)requestAnimationFrame(snowing);
+if(linked)route();
+}
+</script>
+</body>
+</html>
